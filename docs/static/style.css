@@ -864,18 +864,20 @@ main[tabindex="-1"]:focus { outline: none; }
 
 /* The home page's Geopages popup (haunt.scm) is split by category, as the
  * cards are: each title as a small label in the header's muted color, its
- * entries under it, not indented (the label isn't a page or a folder). */
+ * entries under it, not indented (the label isn't a page or a folder).
+ * The title links to its section of the page: pulled left by its own
+ * padding, its text lines up with the language dots below. */
 .nav-tree .nav-groups > li > ul { padding-left: 0; }
-.nav-group-label {
-    display: block;
-    margin: 1rem 0 .3rem;
+.nav-tree .nav-group-label {
+    margin: 1rem 0 .3rem -.5rem;
     font-family: var(--mono);
     font-size: .78rem;
     text-transform: uppercase;
     letter-spacing: .04em;
     color: var(--muted);
 }
-.nav-group:first-child > .nav-group-label { margin-top: .2rem; }
+.nav-tree .nav-group-label:hover { color: var(--link); }
+.nav-tree .nav-group:first-child > .nav-group-label { margin-top: .2rem; }
 
 /* The home page's Geopages popup (haunt.scm): each entry as its card has
  * it, language dot in the triangle's column (centered on the first line,

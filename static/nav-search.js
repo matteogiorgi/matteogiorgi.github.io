@@ -56,9 +56,9 @@
         var t = label(el);
         return terms.every(function (w) { return t.indexOf(w) >= 0; });
     }
-    // An entry's own label: a page's link, a folder's summary, or a
-    // category's title (the home page's popup).
-    var LABELS = ':scope > a, :scope > details > summary, :scope > .nav-group-label';
+    // An entry's own label: a page's link (or a category's title, on the
+    // home page's popup, also a link) or a folder's summary.
+    var LABELS = ':scope > a, :scope > details > summary';
     function own(li) {
         return li.querySelector(LABELS);
     }

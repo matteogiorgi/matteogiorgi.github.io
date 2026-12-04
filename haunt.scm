@@ -421,8 +421,9 @@
 ;; under the title of its category (categories without one are left out).
 ;; Entries can't be expanded there: the language dot of the card takes the
 ;; triangle's place, and the name and description follow, as on the card.
-;; A category's title is a label, not a link, and its list is always open;
-;; static/nav-search.js still matches it, showing all of its Geopages.
+;; A category's title links to its section of the page (static/nav.js
+;; closes the popup on the way), its list is always open, and filtering by
+;; it shows all of its Geopages (static/nav-search.js).
 (define (geopages-nav)
   (nav-popup "Geopages" '("Geopages")
              `(ul (@ (class "nav-groups"))
@@ -431,7 +432,9 @@
                         (let ((repos (filter repo-pages? (group-repos g))))
                           (and (pair? repos)
                                `(li (@ (class "nav-group"))
-                                    (span (@ (class "nav-group-label")) ,(group-title g))
+                                    (a (@ (class "nav-group-label")
+                                            (href ,(string-append "#" (group-id g))))
+                                         ,(group-title g))
                                     (ul (@ (class "nav-repos"))
                                         ,@(map geopage->nav repos))))))
                       repo-groups))))
