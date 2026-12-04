@@ -2,8 +2,8 @@
 // home page's Geopages list and this repo's Geopage (static/nav.js), and
 // the Jekyll Geopages (_layouts/default.html). It filters the entries
 // already in the popup, by what they show: a page's title, its sections,
-// a folder's name, a Geopage's name and description. Nothing else of the
-// pages is searched.
+// a folder's name, a Geopage's name and description, a category's title.
+// Nothing else of the pages is searched.
 //
 // It works on the popup's markup alone, so it's loaded after the script
 // that builds it. The one thing it can't do alone is see the sections of
@@ -56,15 +56,16 @@
         var t = label(el);
         return terms.every(function (w) { return t.indexOf(w) >= 0; });
     }
-    // An entry's own label: a page's link or a folder's summary.
+    // An entry's own label: a page's link, a folder's summary, or a
+    // category's title (the home page's popup).
+    var LABELS = ':scope > a, :scope > details > summary, :scope > .nav-group-label';
     function own(li) {
-        var d = li.querySelector(':scope > details');
-        return d ? d.querySelector(':scope > summary') : li.querySelector(':scope > a');
+        return li.querySelector(LABELS);
     }
-    // An entry's sub-list: a page's sections or a folder's content.
+    // An entry's sub-list: a page's sections, a folder's or a category's
+    // content. A category has no triangle: its list is always open.
     function sub(li) {
-        var d = li.querySelector(':scope > details');
-        return d ? d.querySelector(':scope > ul') : li.querySelector(':scope > .nav-headings');
+        return li.querySelector(':scope > .nav-headings, :scope > details > ul, :scope > .nav-group-label + ul');
     }
 
     // Opening and closing, as the arrow keys and triangles do it: a folder
@@ -103,7 +104,9 @@
 
     // Shows an entry when it matches or something under it does. Under a
     // match, only what also matches is shown, opened up to it; when
-    // nothing under it matches, all of it stays there, closed, to browse.
+    // nothing under it matches, all of it stays there to browse: open for
+    // a folder or a category, whose content is what's looked for, closed
+    // for a page, whose sections can be a long list.
     // Returns whether the entry is shown.
     function filter(li, terms) {
         var self = own(li);
@@ -114,7 +117,7 @@
             var kids = ul.querySelectorAll(':scope > li');
             kids.forEach(function (k) { if (filter(k, terms)) below = true; });
             if (!below) kids.forEach(function (k) { reveal(k); });
-            setOpen(li, below);
+            setOpen(li, below || (hit && !!li.querySelector(':scope > details')));
         }
         li.hidden = !(hit || below);
         return hit || below;
@@ -190,8 +193,9 @@
         tree.querySelectorAll(':scope > ul > li').forEach(function (li) {
             if (filter(li, terms)) any = true;
         });
-        tree.querySelectorAll('li:not([hidden]) > a, li:not([hidden]) > details > summary').forEach(function (el) {
-            if (!el.closest('li[hidden]') && matches(el, terms)) mark(el, terms);
+        tree.querySelectorAll('li').forEach(function (li) {
+            var el = own(li);
+            if (el && !li.closest('li[hidden]') && matches(el, terms)) mark(el, terms);
         });
         none.hidden = any;
     }

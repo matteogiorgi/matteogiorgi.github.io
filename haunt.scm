@@ -6,16 +6,16 @@
 ;;;   haunt build            build into ./docs
 ;;;   haunt serve --watch    live preview on http://localhost:8080
 ;;;
-;;; The site is a Scheme program: the pinned-repos section is generated
-;;; from the `pinned-repos' data list below, so adding/reordering a project
-;;; means editing data, not markup.
+;;; The site is a Scheme program: the projects section is generated from
+;;; the `repo-groups' data list below, so adding/reordering a project or a
+;;; category means editing data, not markup.
 
 (use-modules (haunt site)
              (haunt page)
              (haunt html)
              (haunt builder assets)
              (ice-9 textual-ports)   ; get-string-all
-             (srfi srfi-1)           ; filter-map, find
+             (srfi srfi-1)           ; append-map, filter-map, find
              (srfi srfi-9))          ; define-record-type
 
 
@@ -64,40 +64,59 @@
                        (style ,(string-append "background:" (repo-color r)))))
               ,(repo-language r)))))
 
-(define pinned-repos
+;; Projects come in categories: each has an id (its anchor on the home
+;; page, as in geoteo.net/#languages), a title, and its repos, in the order
+;; they are shown. A group id mustn't be a repo name: those are anchors too.
+(define-record-type <group>
+  (make-group* id title repos)
+  group?
+  (id     group-id)      ; string
+  (title  group-title)   ; string
+  (repos  group-repos))  ; list of <repo>
+
+(define (make-group id title . repos)
+  (make-group* id title repos))
+
+(define repo-groups
   (list
-    (make-repo "cvarport"               "portfolio risk calculator"                    "Julia"            "#a270ba" #t)
-    (make-repo "minilispr"              "minimal Lisp-to-R compiler"                   "R"                "#198ce7" #t)
-    (make-repo "heapx"                  "experimental C library for heaps"             "C"                "#555555")
-    (make-repo "lapq"                   "learning-augmented priority queues"           "C"                "#555555")
-    (make-repo "floe"                   "X11 floating window manager"                  "C"                "#555555" #t)
-    (make-repo "abulafia"               "Markov-Chain text generator"                  "C"                "#555555" #t)
-    (make-repo "karp"                   "explicit NP-complete reductions"              "Go"               "#00add8" #t)
-    (make-repo "octfmt"                 "GNU-Octave formatter"                         "Go"               "#00add8" #t)
-    (make-repo "matescm"                "tiny implementation of Scheme"                "Scheme"           "#1e4aec" #t)
-    (make-repo "octet"                  "Brainfuck interpreter"                        "Scheme"           "#1e4aec" #t)
-    (make-repo "nn-option-pricing"      "feed-forward nn to approximate Black-Scholes" "Python"           "#3572a5" #t)
-    (make-repo "toody"                  "project for my BSc thesis"                    "Python"           "#3572a5" #t)
-    (make-repo "ulpe"                   "UNIX-like work environment"                   "Shell"            "#89e051" #t)
-    (make-repo "cobe"                   "simple code setup tool"                       "Shell"            "#89e051" #t)
-    (make-repo "nine"                   "plan9port zero-config setup"                  "Shell"            "#89e051" #t)
-    (make-repo "second-brain"           "personal knowledge management system"         "Shell"            "#89e051" #t)
-    (make-repo "vim-notewiki"           "Vim plugin for note-taking"                   "Vim Script"       "#199f4b" #t)
-    (make-repo "vim-startscreen"        "Vim plugin for splash-screen"                 "Vim Script"       "#199f4b" #t)
-    (make-repo "membox"                 "object repository concurrent server"          "C"                "#555555" #t)
-    (make-repo "sparse"                 "sparce matrices functions library"            "C"                "#555555" #t)
-    (make-repo "wordle"                 "Wordle implementation from NYT"               "Java"             "#b07219" #t)
-    (make-repo "graph"                  "generic objects graph library"                "Java"             "#b07219" #t)
-    (make-repo "funint"                 "functional interpreter"                       "OCaml"            "#ef7a08" #t)
-    (make-repo "wiener"                 "Wiener's attack on RSA"                       "Wolfram Language" "#dd1100" #t)
-    (make-repo "dmenu"                  "patched fork of dmenu"                        "C"                "#555555")
-    (make-repo "st"                     "patched fork of st"                           "C"                "#555555")
-    (make-repo "slock"                  "patched fork of slock"                        "C"                "#555555")
-    (make-repo "awkltb"                 "AWK life-table toolkit"                       "Awk"              "#c30e9b")
-    (make-repo "asteroids"              "modern implementation of Asteroids"           "JavaScript"       "#f1e05a" #t)
-    (make-repo "amele"                  "Streamlit condo-manager app"                  "Python"           "#3572a5" #t)
-    (make-repo "geonote"                "topics I do care about"                       "Markdown"         "#083fa1" #t)
-    (make-repo "matteogiorgi.github.io" "personal page witten in Guile"                "Scheme"           "#1e4aec" "readme")))
+    (make-group "finance" "Finance & statistics"
+      (make-repo "cvarport"               "portfolio risk calculator"                    "Julia"            "#a270ba" #t)
+      (make-repo "nn-option-pricing"      "feed-forward nn to approximate Black-Scholes" "Python"           "#3572a5" #t)
+      (make-repo "awkltb"                 "AWK life-table toolkit"                       "Awk"              "#c30e9b"))
+    (make-group "languages" "Languages & compilers"
+      (make-repo "minilispr"              "minimal Lisp-to-R compiler"                   "R"                "#198ce7" #t)
+      (make-repo "funint"                 "functional interpreter"                       "OCaml"            "#ef7a08" #t)
+      (make-repo "matescm"                "tiny implementation of Scheme"                "Scheme"           "#1e4aec" #t)
+      (make-repo "octet"                  "Brainfuck interpreter"                        "Scheme"           "#1e4aec" #t)
+      (make-repo "octfmt"                 "GNU-Octave formatter"                         "Go"               "#00add8" #t))
+    (make-group "algorithms" "Algorithms & data structures"
+      (make-repo "heapx"                  "experimental C library for heaps"             "C"                "#555555")
+      (make-repo "lapq"                   "learning-augmented priority queues"           "C"                "#555555")
+      (make-repo "sparse"                 "sparce matrices functions library"            "C"                "#555555" #t)
+      (make-repo "membox"                 "object repository concurrent server"          "C"                "#555555" #t)
+      (make-repo "abulafia"               "Markov-Chain text generator"                  "C"                "#555555" #t)
+      (make-repo "graph"                  "generic objects graph library"                "Java"             "#b07219" #t)
+      (make-repo "karp"                   "explicit NP-complete reductions"              "Go"               "#00add8" #t)
+      (make-repo "wiener"                 "Wiener's attack on RSA"                       "Wolfram Language" "#dd1100" #t))
+    (make-group "workspace" "UNIX workspace"
+      (make-repo "floe"                   "X11 floating window manager"                  "C"                "#555555" #t)
+      (make-repo "dmenu"                  "patched fork of dmenu"                        "C"                "#555555")
+      (make-repo "st"                     "patched fork of st"                           "C"                "#555555")
+      (make-repo "slock"                  "patched fork of slock"                        "C"                "#555555")
+      (make-repo "ulpe"                   "UNIX-like work environment"                   "Shell"            "#89e051" #t)
+      (make-repo "cobe"                   "simple code setup tool"                       "Shell"            "#89e051" #t)
+      (make-repo "nine"                   "plan9port zero-config setup"                  "Shell"            "#89e051" #t))
+    (make-group "vim" "Vim & notes"
+      (make-repo "vim-notewiki"           "Vim plugin for note-taking"                   "Vim Script"       "#199f4b" #t)
+      (make-repo "vim-startscreen"        "Vim plugin for splash-screen"                 "Vim Script"       "#199f4b" #t)
+      (make-repo "second-brain"           "personal knowledge management system"         "Shell"            "#89e051" #t)
+      (make-repo "geonote"                "topics I do care about"                       "Markdown"         "#083fa1" #t))
+    (make-group "apps" "Apps & games"
+      (make-repo "wordle"                 "Wordle implementation from NYT"               "Java"             "#b07219" #t)
+      (make-repo "asteroids"              "modern implementation of Asteroids"           "JavaScript"       "#f1e05a" #t)
+      (make-repo "toody"                  "project for my BSc thesis"                    "Python"           "#3572a5" #t)
+      (make-repo "amele"                  "Streamlit condo-manager app"                  "Python"           "#3572a5" #t)
+      (make-repo "matteogiorgi.github.io" "personal page witten in Guile"                "Scheme"           "#1e4aec" "readme"))))
 
 
 ;;; --------------------------------------------------------------------
@@ -138,9 +157,16 @@
        (code (a (@ (href "mailto:matteo.giorgi@protonmail.com")) "MAIL")) " · "
        (code (a (@ (href "https://meet.google.com/msc-hnrq-efd")) "MEET"))))
 
+;; A category on the home page: its title, then its cards in the usual
+;; two-column grid.
+(define (group->sxml g)
+  `((h2 (@ (class "repo-group") (id ,(group-id g)))
+        (code ,(group-title g)))
+    (ul (@ (class "repos")) ,@(map repo->sxml (group-repos g)))))
+
 (define (home)
   `(,@(intro)
-     (ul (@ (class "repos")) ,@(map repo->sxml pinned-repos))
+     ,@(append-map group->sxml repo-groups)
      ,(contact)
      (p (@ (class "license"))
         (a (@ (href "https://creativecommons.org/licenses/by-sa/4.0")) "CC BY-SA 4.0"))))
@@ -391,20 +417,32 @@
                  (nav (@ (id "nav-tree") (class "nav-tree") (tabindex "-1"))
                       ,tree)))))
 
-;; The home page's popup lists every Geopage, in the order of the cards.
+;; The home page's popup lists every Geopage, in the order of the cards,
+;; under the title of its category (categories without one are left out).
 ;; Entries can't be expanded there: the language dot of the card takes the
 ;; triangle's place, and the name and description follow, as on the card.
+;; A category's title is a label, not a link, and its list is always open;
+;; static/nav-search.js still matches it, showing all of its Geopages.
 (define (geopages-nav)
   (nav-popup "Geopages" '("Geopages")
-             `(ul (@ (class "nav-repos"))
-                  ,@(map (lambda (r)
-                           `(li (@ (class "nav-page"))
-                                (span (@ (class "lang-dot")
-                                         (style ,(string-append "background:" (repo-color r)))))
-                                (a (@ (href ,(repo-pages-url r)))
-                                   (code ,(repo-name r)) " "
-                                   (span (@ (class "nav-desc")) ,(repo-description r)))))
-                         (filter repo-pages? pinned-repos)))))
+             `(ul (@ (class "nav-groups"))
+                  ,@(filter-map
+                      (lambda (g)
+                        (let ((repos (filter repo-pages? (group-repos g))))
+                          (and (pair? repos)
+                               `(li (@ (class "nav-group"))
+                                    (span (@ (class "nav-group-label")) ,(group-title g))
+                                    (ul (@ (class "nav-repos"))
+                                        ,@(map geopage->nav repos))))))
+                      repo-groups))))
+
+(define (geopage->nav r)
+  `(li (@ (class "nav-page"))
+       (span (@ (class "lang-dot")
+                (style ,(string-append "background:" (repo-color r)))))
+       (a (@ (href ,(repo-pages-url r)))
+          (code ,(repo-name r)) " "
+          (span (@ (class "nav-desc")) ,(repo-description r)))))
 
 ;; A repo page's popup, the "Site index" of the Jekyll Geopages: the page,
 ;; titled by its h1, with its h2/h3 sections under it, already expanded as

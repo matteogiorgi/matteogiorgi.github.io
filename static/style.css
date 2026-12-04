@@ -113,11 +113,25 @@ li {
 }
 li:target { border-left-color: var(--link); }
 
+/* A category of projects: its title, centered in small monospace capitals
+ * like the contact line at the bottom (an h4 there) but muted, as the
+ * popup's category labels, then its cards. */
+.repo-group {
+    margin: 2.6rem 0 1rem;
+    padding: 0;
+    border: none;
+    font-size: 1.1rem;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--muted);
+    scroll-margin-top: 4rem;  /* geoteo.net/#<group>: clear of the buttons */
+}
+
 .repos {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
-    margin: 2.5rem 0 1rem;
+    margin: 0;
 }
 
 @media (max-width: 40rem) {
@@ -847,6 +861,21 @@ main[tabindex="-1"]:focus { outline: none; }
     border-radius: 4px;
     font-size: .7727em;
 }
+
+/* The home page's Geopages popup (haunt.scm) is split by category, as the
+ * cards are: each title as a small label in the header's muted color, its
+ * entries under it, not indented (the label isn't a page or a folder). */
+.nav-tree .nav-groups > li > ul { padding-left: 0; }
+.nav-group-label {
+    display: block;
+    margin: 1rem 0 .3rem;
+    font-family: var(--mono);
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+}
+.nav-group:first-child > .nav-group-label { margin-top: .2rem; }
 
 /* The home page's Geopages popup (haunt.scm): each entry as its card has
  * it, language dot in the triangle's column (centered on the first line,
