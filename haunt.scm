@@ -430,7 +430,8 @@
 ;; Geopages built by _layouts/default.html: a .markdown-body wrapper (the
 ;; styles scoped to it in style.css), the "powered by Geoteo" footer, and
 ;; static/code-blocks.js for the code blocks. With #:nav (from nav-popup),
-;; the page gets the index button and popup, and static/nav.js.
+;; the page gets the index button and popup, static/nav.js, and the
+;; popup's search field (static/nav-search.js).
 (define* (layout site title body #:key (nav #f) (repo #f))
   `((doctype "html")
     (html (@ (lang "en"))
@@ -461,7 +462,9 @@
                         " powered by " (a (@ (href "https://geoteo.net")) "Geoteo")))
                `(main ,@body))
             ,@(if repo `((script (@ (src "/static/code-blocks.js")))) '())
-            ,@(if nav `((script (@ (src "/static/nav.js")))) '())
+            ,@(if nav `((script (@ (src "/static/nav.js")))
+                        (script (@ (src "/static/nav-search.js"))))
+                  '())
             (script (@ (src "/static/to-top.js")))
             (script ,theme-toggle-script)))))
 

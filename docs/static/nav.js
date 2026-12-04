@@ -74,7 +74,7 @@
     tree.addEventListener('keydown', function (e) {
         if (e.altKey || e.ctrlKey || e.metaKey) return;
         var items = Array.prototype.filter.call(tree.querySelectorAll('a'), function (a) {
-            return !a.closest('ul[hidden]');
+            return !a.closest('[hidden]');  // collapsed, or filtered out
         });
         var cur = document.activeElement;
         var i = items.indexOf(cur);

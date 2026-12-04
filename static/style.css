@@ -696,6 +696,38 @@ main[tabindex="-1"]:focus { outline: none; }
 }
 .nav-close:hover { color: var(--link); border-color: var(--link); }
 
+/* Search field (static/nav-search.js), between the header and the list. */
+.nav-search { margin-bottom: .6rem; }
+.nav-search input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: .35rem .6rem;
+    font-family: var(--serif);  /* inputs don't inherit it */
+    font-size: 1rem;
+    color: var(--fg);
+    background: var(--card-bg);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+}
+.nav-search input::placeholder { color: var(--muted); }
+/* No browser clear button: Escape empties the field, closing resets it. */
+.nav-search input::-webkit-search-cancel-button { appearance: none; }
+.nav-search input:focus {
+    outline: none;
+    border-color: var(--link);
+}
+.nav-none {
+    margin: .3rem .5rem;
+    color: var(--muted);
+}
+/* Entries filtered out; .nav-page's own display would override [hidden]. */
+.nav-tree li[hidden] { display: none; }
+.nav-tree mark.nav-mark {
+    color: inherit;
+    background: var(--link-bg);
+    border-bottom: 1px solid var(--link);
+}
+
 .nav-tree ul {
     list-style: none;
     margin: 0;

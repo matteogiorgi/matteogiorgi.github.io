@@ -216,11 +216,15 @@
                 // the page itself renders them. Math in them is raw TeX there, so
                 // MathJax gets a pass over the new list. A page without headings
                 // loses its triangle.
-                function expand(li, url) {
-                    if (li.querySelector('.nav-headings')) return setExpanded(li, true);
-                    if (li.classList.contains('nav-loading')) return;
+                // load() only fetches, into a collapsed list, once per page: the
+                // search (nav-search.js) loads every page this way, through
+                // tree.navLoadAll below.
+                var loads = new Map();
+                function load(li, url) {
+                    if (li.querySelector('.nav-headings') || li.classList.contains('nav-empty')) return Promise.resolve();
+                    if (loads.has(li)) return loads.get(li);
                     li.classList.add('nav-loading');
-                    fetch(url).then(function (r) {
+                    var p = fetch(url).then(function (r) {
                         if (!r.ok) throw new Error(r.status);
                         return r.text();
                     }).then(function (html) {
@@ -230,13 +234,27 @@
                             return;
                         }
                         var ul = headingList(hs, url);
+                        ul.hidden = true;
                         li.appendChild(ul);
-                        setExpanded(li, true);
                         if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([ul]).catch(function () {});
-                    }).catch(function () {}).then(function () {
+                    }).catch(function () {
+                        loads.delete(li);  // try again next time
+                    }).then(function () {
                         li.classList.remove('nav-loading');
                     });
+                    loads.set(li, p);
+                    return p;
                 }
+                function expand(li, url) {
+                    load(li, url).then(function () {
+                        if (li.querySelector('.nav-headings')) setExpanded(li, true);
+                    });
+                }
+                tree.navLoadAll = function () {
+                    return Promise.all(Array.prototype.map.call(tree.querySelectorAll('.nav-page'), function (li) {
+                        return load(li, li.querySelector(':scope > a').getAttribute('href'));
+                    }));
+                };
 
                 function toggle(li, url, on) {
                     if (li.classList.contains('nav-empty')) return;
@@ -350,11 +368,12 @@
                     // a closed <details>' content, it just doesn't paint them.
                     var items = Array.prototype.filter.call(tree.querySelectorAll('a, summary'), function (el) {
                         var from = el.tagName === 'SUMMARY' ? el.parentNode.parentNode : el;
-                        return !from.closest('details:not([open]), ul[hidden]');
+                        return !from.closest('details:not([open]), [hidden]');  // or filtered out
                     });
                     var cur = document.activeElement;
                     var i = items.indexOf(cur);
                     var start = tree.querySelector('.nav-current > a');
+                    if (items.indexOf(start) < 0) start = null;
                     // A page link that can be expanded: its <li> and whether it is.
                     var page = i >= 0 && cur.tagName === 'A' && cur.parentNode.classList.contains('nav-page') &&
                         !cur.parentNode.classList.contains('nav-empty') ? cur.parentNode : null;
@@ -402,6 +421,7 @@
                 });
             })();
         </script>
+        <script src="https://geoteo.net/static/nav-search.js"></script>
         <script src="https://geoteo.net/static/code-blocks.js"></script>
         <script>
             (function () {
