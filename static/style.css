@@ -696,8 +696,21 @@ main[tabindex="-1"]:focus { outline: none; }
 }
 .nav-close:hover { color: var(--link); border-color: var(--link); }
 
-/* Search field (static/nav-search.js), between the header and the list. */
-.nav-search { margin-bottom: .6rem; }
+/* Search field (static/nav-search.js), between the header and the list.
+ * It stays at the top of the popup while a long list scrolls under it
+ * (its own background hides what passes by), and the popup keeps room
+ * for it when it scrolls an entry into view: on opening, to the current
+ * page, and while walking the list with the arrow keys. */
+.nav-search {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: -.5rem 0 .3rem;  /* the header's own gap, its padding aside */
+    padding: .5rem 0;
+    background: var(--bg);
+    transition: background-color .25s ease;
+}
+.nav-dialog { scroll-padding-top: 4rem; }
 .nav-search input {
     box-sizing: border-box;
     width: 100%;
