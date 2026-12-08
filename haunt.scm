@@ -116,6 +116,7 @@
       (make-repo "asteroids"              "modern implementation of Asteroids"           "JavaScript"       "#f1e05a" #t)
       (make-repo "toody"                  "project for my BSc thesis"                    "Python"           "#3572a5" #t)
       (make-repo "amele"                  "Streamlit condo-manager app"                  "Python"           "#3572a5" #t)
+      (make-repo "border-max"             "minimal xfwm4 theme"                          "Shell"            "#89e051" #t)
       (make-repo "matteogiorgi.github.io" "personal page witten in Guile"                "Scheme"           "#1e4aec" "readme"))))
 
 
