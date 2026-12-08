@@ -217,6 +217,17 @@
 ;; The id of a heading as markdown->sxml builds it: (hN (@ (id ID)) ...).
 (define (md-heading-id h) (cadr (assq 'id (cdadr h))))
 
+;; The text of SXML nodes with the markup stripped, attributes left out:
+;; what jekyll-titles-from-headings makes of a heading for the page title.
+(define (sxml->text nodes)
+  (string-concatenate
+   (map (lambda (n)
+          (cond ((string? n) n)
+                ((and (pair? n) (eq? (car n) '@)) "")
+                ((pair? n) (sxml->text (cdr n)))
+                (else "")))
+        nodes)))
+
 ;; Heading id, as Jekyll makes them, so #fragment links match the other
 ;; Geopages: lowercase, punctuation dropped, spaces to dashes.
 (define (md-slug text)
@@ -474,7 +485,7 @@
 ;; static/code-blocks.js for the code blocks. With #:nav (from nav-popup),
 ;; the page gets the index button and popup, static/nav.js, and the
 ;; popup's search field (static/nav-search.js).
-(define* (layout site title body #:key (nav #f) (repo #f))
+(define* (layout title body #:key (nav #f) (repo #f))
   `((doctype "html")
     (html (@ (lang "en"))
           (head
@@ -483,9 +494,7 @@
             (meta (@ (name "viewport")
                      (content "width=device-width, initial-scale=1.0, user-scalable=yes")))
             (meta (@ (name "color-scheme") (content "light dark")))
-            (title ,(if (string-null? title)
-                      (site-title site)
-                      (string-append title " — " (site-title site))))
+            (title ,title)
             (link (@ (rel "stylesheet") (href "/static/style.css"))))
           (body
             (button (@ (id "theme-toggle") (type "button")
@@ -518,7 +527,7 @@
 ;; The single home page, the only one with the Geopages popup.
 (define (home-page)
   (lambda (site posts)
-    (list (make-page "index.html" (layout site "" (home) #:nav (geopages-nav)) sxml->html))))
+    (list (make-page "index.html" (layout (site-title site) (home) #:nav (geopages-nav)) sxml->html))))
 
 ;; This repo's own Geopage, at /readme/ (see repo-pages-url): README.md
 ;; rendered with the subset of Markdown above. Like the Jekyll layout, it
@@ -530,7 +539,12 @@
            (h1 (find (lambda (b) (eq? (car b) 'h1)) body))
            (headings (filter (lambda (b) (memq (car b) '(h2 h3))) body)))
       (list (make-page "readme/index.html"
-                       (layout site name body
+                       ;; The tab title as jekyll-seo-tag makes it on the
+                       ;; other Geopages: "<h1 text> | <repo>".
+                       (layout (if h1
+                                   (string-append (sxml->text (cddr h1)) " | " name)
+                                   name)
+                               body
                                #:repo name
                                #:nav (and h1 (>= (length headings) 2)
                                           (repo-nav name "/readme/" h1 headings)))
