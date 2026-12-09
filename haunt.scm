@@ -79,17 +79,17 @@
 
 (define repo-groups
   (list
-    (make-group "finance" "Finance & statistics"
+    (make-group "finance" "Finance & Statistics"
       (make-repo "cvarport"               "portfolio risk calculator"                    "Julia"            "#a270ba" #t)
       (make-repo "nn-option-pricing"      "feed-forward nn to approximate Black-Scholes" "Python"           "#3572a5" #t)
       (make-repo "awkltb"                 "AWK life-table toolkit"                       "Awk"              "#c30e9b"))
-    (make-group "languages" "Languages & compilers"
+    (make-group "languages" "Languages & Compilers"
       (make-repo "minilispr"              "minimal Lisp-to-R compiler"                   "R"                "#198ce7" #t)
       (make-repo "funint"                 "functional interpreter"                       "OCaml"            "#ef7a08" #t)
       (make-repo "matescm"                "tiny implementation of Scheme"                "Scheme"           "#1e4aec" #t)
       (make-repo "octet"                  "Brainfuck interpreter"                        "Scheme"           "#1e4aec" #t)
       (make-repo "octfmt"                 "GNU-Octave formatter"                         "Go"               "#00add8" #t))
-    (make-group "algorithms" "Algorithms & data structures"
+    (make-group "algorithms" "Algorithms & Data structures"
       (make-repo "heapx"                  "experimental C library for heaps"             "C"                "#555555")
       (make-repo "lapq"                   "learning-augmented priority queues"           "C"                "#555555")
       (make-repo "sparse"                 "sparce matrices functions library"            "C"                "#555555" #t)
@@ -106,18 +106,48 @@
       (make-repo "ulpe"                   "UNIX-like work environment"                   "Shell"            "#89e051" #t)
       (make-repo "cobe"                   "simple code setup tool"                       "Shell"            "#89e051" #t)
       (make-repo "nine"                   "plan9port zero-config setup"                  "Shell"            "#89e051" #t))
-    (make-group "vim" "Vim & notes"
+    (make-group "vim" "Vim & Linux"
       (make-repo "vim-notewiki"           "Vim plugin for note-taking"                   "Vim Script"       "#199f4b" #t)
       (make-repo "vim-startscreen"        "Vim plugin for splash-screen"                 "Vim Script"       "#199f4b" #t)
       (make-repo "second-brain"           "personal knowledge management system"         "Shell"            "#89e051" #t)
-      (make-repo "geonote"                "topics I do care about"                       "Markdown"         "#083fa1" #t))
-    (make-group "apps" "Apps & games"
+      (make-repo "border-max"             "minimal xfwm4 theme"                          "Shell"            "#89e051" #t))
+    (make-group "apps" "Apps & Games"
       (make-repo "wordle"                 "Wordle implementation from NYT"               "Java"             "#b07219" #t)
       (make-repo "asteroids"              "modern implementation of Asteroids"           "JavaScript"       "#f1e05a" #t)
       (make-repo "toody"                  "project for my BSc thesis"                    "Python"           "#3572a5" #t)
       (make-repo "amele"                  "Streamlit condo-manager app"                  "Python"           "#3572a5" #t)
-      (make-repo "border-max"             "minimal xfwm4 theme"                          "Shell"            "#89e051" #t)
       (make-repo "matteogiorgi.github.io" "personal page witten in Guile"                "Scheme"           "#1e4aec" "readme"))))
+
+
+;; The notes aren't a project like the others: they get a card of their own
+;; in the intro, right after the paragraph about the topics they cover,
+;; and the first entry of the Geopages popup, under their own label.
+(define notes
+  (make-repo "geonote" "topics I do care about" "Markdown" "#083fa1" #t))
+
+(define notes-group-title "Notes & Problems")
+
+;; The card has room for more than the one-liner of the popup.
+(define notes-card-description
+  (string-append
+    "A growing collection of theory notes, meant as quick reference and "
+    "study material: type systems and object models across languages, "
+    "closures and regular expressions, computability and complexity, "
+    "measure theory and constrained optimization, along with the "
+    "fundamentals of Go, Guile, R, Octave and Julia. It closes with classic "
+    "interview and competitive programming problems, each solved in more "
+    "than one way."))
+
+;; Its card: name, Geopage badge and description, as on the other cards
+;; (the language says nothing about notes), on its own and full width.
+(define (notes->sxml r)
+  (let ((url (string-append "https://github.com/matteogiorgi/" (repo-name r))))
+    `(div (@ (class "repo-card notes-card") (id ,(repo-name r)))
+          (div (@ (class "repo-head"))
+               (code (a (@ (href ,url)) ,(repo-name r)))
+               (a (@ (class "badge badge-link") (href ,(repo-pages-url r)))
+                  "Geopage"))
+          (p (@ (class "repo-desc")) ,notes-card-description))))
 
 
 ;;; --------------------------------------------------------------------
@@ -143,9 +173,9 @@
        "mathematical programming, with a particular focus on stochastic optimization "
        "and portfolio management. Additionally, I maintain a keen interest in "
        "cryptanalysis and since the beginning of my studies I have been passionate "
-       "about programming languages and compiler construction. Have a look at "
-       (code (a (@ (href "https://geoteo.net/geonote/")) "geonote")) ": I keep notes on "
-       "some of these topics.")
+       "about programming languages and compiler construction. I keep " (code (@ (class "notes-label")) "NOTES")
+       " on some of these topics:")
+    ,(notes->sxml notes)
     (p "I'm also a passionate " (em "Linux") " enthusiast and a long-time "
        (em "Vim") " user. Over the years, I have refined a minimal yet powerful setup "
        "that reflects my preference for efficiency, simplicity and full control of the "
@@ -439,6 +469,11 @@
 (define (geopages-nav)
   (nav-popup "Geopages" '("Geopages")
              `(ul (@ (class "nav-groups"))
+                  (li (@ (class "nav-group"))
+                      (a (@ (class "nav-group-label")
+                            (href ,(string-append "#" (repo-name notes))))
+                         ,notes-group-title)
+                      (ul (@ (class "nav-repos")) ,(geopage->nav notes)))
                   ,@(filter-map
                       (lambda (g)
                         (let ((repos (filter repo-pages? (group-repos g))))

@@ -171,6 +171,19 @@ li:target { border-left-color: var(--link); }
 
 .repo-desc { margin: 0 0 .7rem; font-size: .95rem; }
 
+/* geonote's card in the intro (haunt.scm): a card like the others, but on
+ * its own between two paragraphs, full width; no language line, so no
+ * space left for it. */
+.notes-card {
+    margin: 0 0 1rem;
+    scroll-margin-top: 4rem;  /* geoteo.net/#geonote: clear of the buttons */
+}
+.notes-card .repo-desc { margin: 0; }
+
+/* The word introducing it in the intro, in the muted color of the
+ * category titles (.repo-group), as it reads like one of them. */
+.notes-label { color: var(--muted); }
+
 .repo-lang {
     display: flex;
     align-items: center;
