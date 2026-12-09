@@ -166,15 +166,15 @@
        (em "Mechanical Engineering") " before earning a BSc in "
        (em "Computer Science") " from the Department of Computer Science, "
        (a (@ (href "https://di.unipi.it/en/")) "University of Pisa")
-       ". I'm currently enrolled full-time at the "
+       ". Currently enrolled full-time at the "
        (a (@ (href "https://stat.unibo.it/en/")) "University of Bologna")
-       ", Department of Statistical Sciences, pursuing an MSc in " (em "Statistical, Financial and Actuarial Sciences") ".")
+       ", Department of Statistical Sciences, I'm pursuing an MSc in " (em "Statistical, Financial and Actuarial Sciences") ".")
     (p "My academic interests lie at the intersection of numerical methods and "
        "mathematical programming, with a particular focus on stochastic optimization "
        "and portfolio management. Additionally, I maintain a keen interest in "
        "cryptanalysis and since the beginning of my studies I have been passionate "
-       "about programming languages and compiler construction. I keep " (code (@ (class "notes-label")) "NOTES")
-       " on some of these topics:")
+       "about programming languages and compiler construction. Some of these topics made it into my "
+       (code (@ (class "notes-label")) "NOTES") " — have a look:")
     ,(notes->sxml notes)
     (p "I'm also a passionate " (em "Linux") " enthusiast and a long-time "
        (em "Vim") " user. Over the years, I have refined a minimal yet powerful setup "
