@@ -90,6 +90,25 @@ h3 { font-size: 1.35rem; margin: 2rem 0 .6rem; }
 
 h4 { font-size: 1.1rem; margin: 2.6rem 0 .2rem; text-align: center; }
 
+/* A heading's section link (static/heading-anchors.js): a link icon right
+ * after its text, visible only while the heading is hovered or the link
+ * focused. Absolutely positioned with no offsets, it stays where it would
+ * flow but takes no room, so centered headings stay centered. */
+h2, h3, h4 { scroll-margin-top: 4rem; }
+.heading-anchor {
+    position: absolute;
+    margin-left: .4em;
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity .15s;
+}
+.heading-anchor svg { width: .7em; height: .7em; vertical-align: middle; }
+h2:hover > .heading-anchor,
+h3:hover > .heading-anchor,
+h4:hover > .heading-anchor,
+.heading-anchor:focus-visible { opacity: 1; }
+.heading-anchor:hover { color: var(--link); text-decoration: none; }
+
 p, ul, ol { line-height: 1.4; }
 
 p { margin: 0 0 1rem; }

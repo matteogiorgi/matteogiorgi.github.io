@@ -132,8 +132,7 @@
                 <a href="{{ site.github.repository_url }}"><code>{{ site.github.repository_name }}</code></a> powered by <a href="https://geoteo.net">Geoteo</a>
             </p>
         </div>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/anchor-js/4.1.0/anchor.min.js" integrity="sha256-lZaRhKri35AyJSypXXs4o6OPFTbTmUoltBbDCbdzegg=" crossorigin="anonymous"></script>
-        <script>anchors.add();</script>
+        <script src="https://geoteo.net/static/heading-anchors.js"></script>
         <script>
             // Index popup: the repo's pages as a tree sorted by path (each
             // folder's README/index first), with the current page highlighted
@@ -177,7 +176,7 @@
                 // can't nest in another) and ids dropped (they'd be duplicates).
                 function markupLink(href, markup) {
                     var a = link(href, '');
-                    markup.querySelectorAll('.anchorjs-link').forEach(function (el) { el.remove(); });
+                    markup.querySelectorAll('.heading-anchor').forEach(function (el) { el.remove(); });
                     markup.querySelectorAll('a').forEach(function (el) { el.replaceWith.apply(el, el.childNodes); });
                     markup.querySelectorAll('[id]').forEach(function (el) { el.removeAttribute('id'); });
                     while (markup.firstChild) a.appendChild(markup.firstChild);
