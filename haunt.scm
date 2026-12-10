@@ -174,7 +174,7 @@
        "and portfolio management. Additionally, I maintain a keen interest in "
        "cryptanalysis and since the beginning of my studies I have been passionate "
        "about programming languages and compiler construction. Some of these topics made it into my "
-       (code (@ (class "notes-label")) "NOTES") " — have a look:")
+       (code (@ (class "notes-label")) "NOTES & PROBLEMS") " — have a look:")
     ,(notes->sxml notes)
     (p "I'm also a passionate " (em "Linux") " enthusiast and a long-time "
        (em "Vim") " user. Over the years, I have refined a minimal yet powerful setup "
